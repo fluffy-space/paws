@@ -168,10 +168,10 @@ class ValidationRules
         return $this;
     }
 
-    public function minLength($prop, $minLength)
+    public function minLength($prop, $minLength, $errorMessage = null)
     {
         $this->ensure($prop);
-        $this->list[$prop]['minlength'] = fn() => (!$this->target->{$prop} || mb_strlen($this->target->{$prop}, 'UTF-8') >= $minLength) ? true : "$prop must be at least $minLength characters long";
+        $this->list[$prop]['minlength'] = fn() => (!$this->target->{$prop} || mb_strlen($this->target->{$prop}, 'UTF-8') >= $minLength) ? true : ($errorMessage ?? "$prop must be at least $minLength characters long");
         return $this;
     }
 
