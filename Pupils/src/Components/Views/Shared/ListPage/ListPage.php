@@ -30,6 +30,8 @@ class ListPage extends BaseComponent
     public TableFilter $filter;
     public array $columns = [];
     public $deleteMessage = null;
+    /** The delete confirmation's button: say what goes ("Delete link", "Remove member"). */
+    public string $deleteText = 'Delete';
     public bool $embedded = false;
     public bool $editInline = false;
     public bool $add = true;
@@ -263,7 +265,7 @@ class ListPage extends BaseComponent
     {
         $this->modal->confirm($this->deleteMessage ? ($this->deleteMessage)($item) : "Are you sure you want to delete item with Id {$item->Id}?", function () use ($item) {
             $this->deleteItem($item);
-        });
+        }, null, $this->deleteText);
     }
 
     public function onEdit($item)

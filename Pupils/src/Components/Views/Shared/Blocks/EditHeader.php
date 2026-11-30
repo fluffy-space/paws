@@ -22,6 +22,8 @@ class EditHeader extends BaseComponent
      */
     public bool $removable = false;
     public string $deleteMessage = 'Delete this item? This cannot be undone.';
+    /** The delete confirmation's button: say what goes ("Delete link"). */
+    public string $deleteText = 'Delete';
 
     public function __construct(private ClientRoute $route, private ModalService $modal)
     {
@@ -49,7 +51,7 @@ class EditHeader extends BaseComponent
     {
         $this->modal->confirm($this->deleteMessage, function () {
             $this->emitEvent('delete', $this->backHref ?? $this->backUrl ?? '');
-        });
+        }, null, $this->deleteText);
     }
 
     public function onSave(DomEvent $event)
