@@ -1,10 +1,10 @@
 <div class="layout-container layout-header d-flex align-items-center justify-content-between">
-    <button class="btn btn-rounded ms-2 hide-on-mini" type="button"
-        (click)="$layout->miniSidebar = !$layout->miniSidebar">
+    <button class="btn btn-rounded ms-2 hide-on-mini" type="button" aria-label="Menu" title="Menu"
+        aria-expanded="{$layout->miniSidebar ? 'false' : 'true'}" (click)="$layout->miniSidebar = !$layout->miniSidebar">
         <Icon name="bi-list" classList="box-2em" />
     </button>
-    <button class="btn btn-rounded ms-2 hide-on-full" type="button"
-        (click)="$layout->showMobileMenu = !$layout->showMobileMenu">
+    <button class="btn btn-rounded ms-2 hide-on-full" type="button" aria-label="Menu" title="Menu"
+        aria-expanded="{$layout->showMobileMenu ? 'true' : 'false'}" (click)="$layout->showMobileMenu = !$layout->showMobileMenu">
         <Icon name="bi-list" classList="box-2em" />
     </button>
 
