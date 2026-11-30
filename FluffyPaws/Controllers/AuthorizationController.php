@@ -28,6 +28,7 @@ use SharedPaws\Models\Auth\RegisterValidation;
 use SharedPaws\Models\Auth\ResetPasswordModel;
 use SharedPaws\Models\Auth\ResetPasswordValidation;
 use SharedPaws\Models\Auth\TimeZoneModel;
+use SharedPaws\Support\TimeZoneNames;
 use SharedPaws\Models\Auth\TwoFactorCodeModel;
 use SharedPaws\Models\Auth\UserAuthSessionModel;
 use SharedPaws\Models\Auth\UserViewModel;
@@ -105,7 +106,9 @@ class AuthorizationController extends BaseController
         if ($user === null) {
             return $this->Unauthorized();
         }
-        $zone = TimeZones::valid($model->Zone);
+        // Canonical name: a browser on older ICU data reports Europe/Kiev, which the Account picker
+        // (current names only) would then show as an extra entry.
+        $zone = TimeZones::valid(TimeZoneNames::canonical((string) $model->Zone));
         // UTC from a browser is usually a hidden zone (privacy mode, headless). Not worth keeping:
         // an empty setting already reads as UTC, and stays open for the real zone.
         if (in_array($zone, ['UTC', 'Etc/UTC', 'Etc/UCT', 'UCT', 'Etc/Universal', 'Universal', 'Etc/Zulu', 'Zulu'], true)) {
