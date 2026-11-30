@@ -1,5 +1,5 @@
 <BoxLayout title="{t('login.title')}">
-    <h3 class="text-h3 mt-2 mb-4">{t('login.header')}</h3>
+    <h1 class="h3 text-h3 mt-2 mb-4">{t('login.header')}</h1>
     <div if="$twoFactor">
         <TwoFactorStep (done)="twoFactorDone" />
         <button type="button" class="btn btn-link p-0 mt-2 small text-secondary" (click)="backToForm">Back to sign in</button>
