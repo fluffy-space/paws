@@ -119,6 +119,29 @@ class EmailConnector // extends ConnectionPool // ?? can it be http connection p
     }
 
     /**
+     * The from/username/password of a per-email sender, or null when any of them is missing or is a
+     * vault token the build did not fill (an optional sender is not in the build's checked list, so
+     * an empty vault leaves e.g. 'email_personal_password' behind). Null means: send as the app.
+     *
+     * @return null|array{from: string, username: string, password: string}
+     */
+    public static function usableSender(?array $sender): ?array
+    {
+        if ($sender === null) {
+            return null;
+        }
+        $picked = [];
+        foreach (['from', 'username', 'password'] as $key) {
+            $value = $sender[$key] ?? '';
+            if (!is_string($value) || $value === '' || preg_match('/^email_[A-Za-z_]+$/', $value) === 1) {
+                return null;
+            }
+            $picked[$key] = $value;
+        }
+        return str_contains($picked['from'], '@') ? $picked : null;
+    }
+
+    /**
      * 
      * @param string $emailTo 
      * @param string $subject 
@@ -136,9 +159,14 @@ class EmailConnector // extends ConnectionPool // ?? can it be http connection p
      *        transactional mail, which is all we currently send. Wire it when notification
      *        preferences exist, and never onto confirm-email or reset-password: there is no such
      *        thing as unsubscribing from a password reset you requested.
+     * @param null|array{from?: string, from_name?: string, username?: string, password?: string, bcc?: string} $sender
+     *        Another sender for this one email, e.g. a person's own mailbox for a note that should
+     *        come from them. from + username + password are used together and only when all three
+     *        are real values (see usableSender); from_name and bcc apply either way. The host, port
+     *        and encryption stay the configured ones: same server, another account on it.
      * @return true[]|(false|string)[]|void
      */
-    public function send(string $emailTo, string $subject, string $body, string $emailName = '', string $altBody = '', ?array $attachments = null, ?array $headers = null)
+    public function send(string $emailTo, string $subject, string $body, string $emailName = '', string $altBody = '', ?array $attachments = null, ?array $headers = null, ?array $sender = null)
     {
         $mail = new PHPMailer(true);
         $mailConfig = $this->config->values['email'] ?? [];
@@ -173,6 +201,15 @@ class EmailConnector // extends ConnectionPool // ?? can it be http connection p
         try {
             // Server settings
             $from = $mailConfig['from'];
+            $own = self::usableSender($sender);
+            if ($own !== null) {
+                $from = $own['from'];
+                $mailConfig['username'] = $own['username'];
+                $mailConfig['password'] = $own['password'];
+            }
+            if (($sender['from_name'] ?? '') !== '') {
+                $mailConfig['from_name'] = $sender['from_name'];
+            }
             $mail->SMTPDebug = SMTP::DEBUG_OFF;
             $mail->isSMTP();
             $mail->Host       = $mailConfig['host'];
@@ -205,6 +242,9 @@ class EmailConnector // extends ConnectionPool // ?? can it be http connection p
             $mail->addAddress($emailTo, $emailName);
             if (isset($mailConfig['copyTo'])) {
                 $mail->addBCC($mailConfig['copyTo']);
+            }
+            if (($sender['bcc'] ?? '') !== '') {
+                $mail->addBCC($sender['bcc']);
             }
             // Content
             $mail->isHTML(true);

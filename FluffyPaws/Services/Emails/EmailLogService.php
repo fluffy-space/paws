@@ -41,9 +41,10 @@ class EmailLogService
      * @param null|EmailAttachment[] $attachments
      * @param null|array<string, string> $headers extra headers, name => value. Exists for
      *        List-Unsubscribe; nothing sets it yet, see EmailConnector::send().
+     * @param null|array $sender another sender for this email (EmailConnector::send), e.g. a person's own mailbox
      * @return array EmailConnector::send result (['success' => bool, 'message' => ?string])
      */
-    public function send(string $type, string $emailTo, string $subject, string $body, string $emailName = '', string $altBody = '', ?array $attachments = null, ?array $headers = null): array
+    public function send(string $type, string $emailTo, string $subject, string $body, string $emailName = '', string $altBody = '', ?array $attachments = null, ?array $headers = null, ?array $sender = null): array
     {
         $storeBody = $this->config->values['email']['store_body'] ?? false;
 
@@ -72,7 +73,7 @@ class EmailLogService
         // Record the attempt up front so a crash mid-send still leaves a 'sending' row.
         $logged = $this->tryCreate($entity);
 
-        $result = $this->connector->send($emailTo, $subject, $body, $emailName, $altBody, $attachments, $headers);
+        $result = $this->connector->send($emailTo, $subject, $body, $emailName, $altBody, $attachments, $headers, $sender);
 
         if (($result['success'] ?? false) === true) {
             $entity->Status = EmailLogStatus::Sent;
